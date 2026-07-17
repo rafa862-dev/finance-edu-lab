@@ -1,0 +1,30 @@
+==================================================
+         RELATÓRIO DE SIMULAÇÃO FINANCEIRA       
+  Gerado em: 15/07/2026 às 13:21:54
+==================================================
+
+--- DADOS DE ENTRADA ---
+Patrimônio Inicial: R$ 100,00
+Aporte Mensal:      R$ 200,00
+Prazo Total:        12 meses
+Inflação Considerada: 12.00% a.a.
+
+--- RESULTADOS POR CENÁRIO ---
+
+> Cenário Conservador:
+  Valor Bruto Acumulado: R$ 2.610,78
+  Poder de Compra Real:  R$ 2.331,05
+
+> Cenário Moderado:
+  Valor Bruto Acumulado: R$ 2.638,11
+  Poder de Compra Real:  R$ 2.355,46
+
+> Cenário Otimista:
+  Valor Bruto Acumulado: R$ 2.665,30
+  Poder de Compra Real:  R$ 2.379,73
+
+> Cenário Personalizado:
+  Valor Bruto Acumulado: R$ 2.665,30
+  Poder de Compra Real:  R$ 2.379,73
+
+==================================================

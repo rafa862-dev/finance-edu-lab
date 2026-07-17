@@ -1,0 +1,16 @@
+[
+    {
+        "data": "16/07/2026 18:17",
+        "valor_inicial": 1000.0,
+        "aporte": 200.0,
+        "meses": 12,
+        "inflacao": 4.5
+    },
+    {
+        "data": "16/07/2026 19:52",
+        "valor_inicial": 1000.0,
+        "aporte": 200.0,
+        "meses": 12,
+        "inflacao": 4.5
+    }
+]

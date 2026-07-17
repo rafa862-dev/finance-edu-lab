@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinLab - Inteligência Financeira</title>
+    <style>
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background-color: #f1f5f9; margin: 0; padding: 0; color: #1e293b; }
+        .navbar { background-color: #0f172a; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .navbar-brand { color: #38bdf8; font-size: 20px; font-weight: bold; text-decoration: none; }
+        .container { padding: 20px; width: 100%; max-width: 600px; margin: 30px auto; box-sizing: border-box; }
+        .secao { background-color: #ffffff; padding: 25px; border-radius: 12px; box-shadow: 0 4px 20px rgba(15,23,42,0.05); margin-bottom: 25px; border: 1px solid #e2e8f0; }
+        h2 { font-size: 16px; color: #0f172a; margin-top: 0; border-bottom: 3px solid #38bdf8; padding-bottom: 8px; margin-bottom: 20px; }
+        .campo { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 6px; color: #475569; font-weight: 600; font-size: 13px; }
+        input[type="number"] { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; font-size: 14px; background-color: #f8fafc; }
+        button { width: 100%; padding: 14px; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 10px; transition: 0.2s; }
+        .btn-simular { background-color: #0f172a; color: white; }
+        .btn-simular:hover { background-color: #1e293b; }
+        .btn-excel { background-color: #10b981; color: white; }
+        .btn-excel:hover { background-color: #059669; }
+        .btn-quiz { background-color: #9b59b6; color: white; }
+        .btn-quiz:hover { background-color: #8e44ad; }
+        .painel-resultados { background-color: #f8fafc; border-left: 4px solid #38bdf8; padding: 15px; margin-top: 20px; font-size: 14px; color: #334155; border-radius: 0 8px 8px 0; }
+        .cenario-res { margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px dashed #cbd5e1; }
+        .cenario-res:last-child { border-bottom: none; }
+        .item-historico { padding: 10px; border-bottom: 1px solid #f1f5f9; font-size: 13px; color: #475569; }
+        .item-historico:last-child { border-bottom: none; }
+        .opcao-quiz { background-color: #f1f5f9; padding: 12px 15px; border-radius: 8px; margin-bottom: 8px; cursor: pointer; transition: 0.2s; border: 1px solid #e2e8f0; font-size: 14px; }
+        .opcao-quiz:hover { background-color: #cbd5e1; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="#" class="navbar-brand">🚀 FinLab 1.0</a>
+</nav>
+
+<div class="container">
+    <!-- BLOCO 1: SIMULADOR DE INVESTIMENTOS -->
+    <div class="secao">
+        <h2>Simulador de Investimentos</h2>
+        <div class="campo"><label>Quanto você já possui? (R$)</label><input type="number" id="valor_inicial" value="1000"></div>
+        <div class="campo"><label>Quanto investirá por mês? (R$)</label><input type="number" id="aporte" value="200"></div>
+        <div class="campo"><label>Por quantos meses?</label><input type="number" id="meses" value="12"></div>
+        <div class="campo"><label>Inflação Anual Estimada (%)</label><input type="number" id="inflacao" value="4.5" step="0.1"></div>
+        <button class="btn-simular" onclick="calcularNoSite()">Calcular Cenários</button>
+        <button class="btn-excel" onclick="baixarExcelNoSite()">📥 Baixar Planilha Excel</button>
+        <div id="container-resultados" style="display: none;" class="painel-resultados"></div>
+    </div>
+
+    <!-- BLOCO 2: QUIZ DE EDUCAÇÃO FINANCEIRA -->
+    <div class="secao">
+        <h2>🧠 Desafio Quiz da Semana</h2>
+        <div id="area-quiz">
+            <p>Descubra o quanto você entende de investimentos agora mesmo!</p>
+            <button class="btn-quiz" onclick="carregarPerguntaNoSite()">Carregar Pergunta</button>
+        </div>
+    </div>
+
+    <!-- BLOCO 3: HISTÓRICO AUTOMÁTICO (CONSERTO DO CIFRÃO REALIZADO!) -->
+    <div class="secao">
+        <h2>📂 Histórico de Simulações Recentes</h2>
+        <button class="btn-simular" style="background-color: #64748b;" onclick="atualizarHistoricoNoSite()">🔄 Atualizar Histórico</button>
+        <div id="lista-historico" class="painel-resultados" style="border-left-color: #64748b; display: none;">Nenhuma simulação registrada ainda.</div>
+    </div>
+</div>
+
+<script>
+    async function calcularNoSite() {
+        const vInicial = parseFloat(document.getElementById('valor_inicial').value);
+        const apo = parseFloat(document.getElementById('aporte').value);
+        const mes = parseInt(document.getElementById('meses').value);
+        const inf = parseFloat(document.getElementById('inflacao').value);
+
+        try {
+            const response = await fetch('/simular', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    valor_inicial: vInicial,
+                    aporte: apo,
+                    meses: mes,
+                    taxa_inflacao_anual: inf
+                })
+            });
+            const dados = await response.json();
+            let htmlResultados = "<h3>📈 Resultados Calculados:</h3>";
+            for (let cenario in dados) {
+                htmlResultados += `
+                    <div class="cenario-res">
+                        <strong>Cenário ${cenario}:</strong><br>
+                        Bruto: R$ ${dados[cenario].valor_final_bruto.toLocaleString('pt-BR', {minimumFractionDigits: 2})}<br>
+                        Real: R$ ${dados[cenario].poder_de_compra_real.toLocaleString('pt-BR', {minimumFractionDigits: 2})}
+                    </div>`;
+            }
+            document.getElementById('container-resultados').innerHTML = htmlResultados;
+            document.getElementById('container-resultados').style.display = "block";
+            atualizarHistoricoNoSite();
+        } catch (erro) { alert("Erro ao conectar com o motor de simulação."); }
+    }
+
+    function baixarExcelNoSite() {
+        const vInicial = document.getElementById('valor_inicial').value;
+        const aporte = document.getElementById('aporte').value;
+        const meses = document.getElementById('meses').value;
+        window.location.href = `/baixar/excel?valor_inicial=${vInicial}&aporte=${aporte}&meses=${meses}`;
+    }
+
+    async function carregarPerguntaNoSite() {
+        try {
+            const response = await fetch('/quiz/pergunta?numero_pergunta=1');
+            const dados = await response.json();
+            let htmlQuiz = `<p><strong>Desafio:</strong> ${dados.pergunta}</p>`;
+            dados.opcoes.forEach(opcao => {
+                const letra = opcao.charAt(0);
+                htmlQuiz += `<div class="opcao-quiz" onclick="responderQuiz('${letra}')">${opcao}</div>`;
+            });
+            document.getElementById('area-quiz').innerHTML = htmlQuiz;
+        } catch (erro) { alert("Erro ao carregar o quiz."); }
+    }
+
+    async function responderQuiz(letraEscolhida) {
+        try {
+            const response = await fetch('/quiz/responder', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    numero_pergunta: 1,
+                    resposta: letraEscolhida
+                })
+            });
+            const dados = await response.json();
+            alert(dados.resultado + "\n" + dados.mensagem);
+        } catch (erro) { alert("Erro ao processar resposta."); }
+    }
+
+    // CORRIGIDO: Agora usa o cifrão ${} padrão do JS para o botão rodar liso!
+    async function atualizarHistoricoNoSite() {
+        try {
+            const response = await fetch('/historico/listar');
+            const lista = await response.json();
+            const painel = document.getElementById('lista-historico');
+            if (lista.length === 0) { return; }
+            let htmlHist = "<h3>📋 Registros de Simulações:</h3>";
+            lista.reverse().forEach(item => {
+                htmlHist += `<div class="item-historico">📅 <strong>${item.data}</strong> | Início: R$ ${item.valor_inicial} | Aporte: R$ ${item.aporte}/m</div>`;
+            });
+            painel.innerHTML = htmlHist;
+            painel.style.display = "block";
+        } catch (erro) { console.log("Histórico vazio."); }
+    }
+    atualizarHistoricoNoSite();
+</script>
+</body>
+</html>
+
